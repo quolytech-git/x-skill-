@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "total": 100,
+  "note": "Ten items. An X profile is read in about five seconds, usually after someone liked a reply and tapped the avatar. Score each item honestly - a generous score helps nobody. Most first-pass profiles land in the 30s and 40s.",
+  "items": [
+    {
+      "id": "bio",
+      "points": 20,
+      "full_marks": "Says who the account is for and what they get from following, carries one piece of proof (a number, a product, a result), and fits in 160 characters without feeling crammed. Not a list of job titles, not 'Husband. Father. Builder.', no emoji confetti."
+    },
+    {
+      "id": "pinned_post",
+      "points": 15,
+      "full_marks": "Pinned post is the best answer to 'why follow?': the strongest thread, the best-performing post, or a clear intro with proof. Recent enough to be true. An old giveaway or an empty pin scores zero."
+    },
+    {
+      "id": "recent_posts",
+      "points": 12,
+      "full_marks": "The top five posts a visitor sees are on the themes the bio promises, and at least two of them are original posts, not reposts or one-word replies. A visitor scrolling once should see what they would get."
+    },
+    {
+      "id": "header",
+      "points": 10,
+      "full_marks": "1500x500 header that says one thing: positioning, a product, or proof. Readable on a phone, nothing important behind the avatar in the bottom left. Not blank, not a stock landscape."
+    },
+    {
+      "id": "clarity",
+      "points": 9,
+      "full_marks": "Someone who has never heard of the user can say in five seconds what the account posts about. Bio, header, pinned post and recent posts all point the same way."
+    },
+    {
+      "id": "photo",
+      "points": 8,
+      "full_marks": "A clear face that reads at 40 pixels in a reply thread: tight crop, good light, plain or contrasting background. Same photo as on other platforms so people recognise it. A logo only if it is a brand account."
+    },
+    {
+      "id": "display_name",
+      "points": 8,
+      "full_marks": "Real name, optionally with a short descriptor people can search ('Sam Lee | Pricing'). Not stuffed with emoji, not changed every week. Under 50 characters."
+    },
+    {
+      "id": "handle",
+      "points": 6,
+      "full_marks": "Easy to say and spell, close to the real name or brand, no trailing numbers or underscores that look like an impersonator. Changing an established handle breaks links and mentions, so only score it low if it is genuinely a problem."
+    },
+    {
+      "id": "link_location",
+      "points": 6,
+      "full_marks": "Website field links to one place that turns a visitor into a subscriber, user or lead, and the page works on a phone. Location is real or useful (a city, a timezone), not a joke that confuses."
+    },
+    {
+      "id": "consistency",
+      "points": 6,
+      "full_marks": "Original posts in the last seven days, and replies in the last two. A profile whose last post is a month old reads as abandoned, and visitors do not follow abandoned accounts."
+    }
+  ]
+}
