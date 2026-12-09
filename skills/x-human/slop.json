@@ -752,12 +752,17 @@
       "find": "in this thread",
       "replace": "",
       "family": "filler"
+    },
+    {
+      "find": "game changer",
+      "replace": "big deal",
+      "family": "hype"
     }
   ],
   "structures": [
     {
       "id": "not-just",
-      "regex": "(?i)\\bit(?:'?s| is) not (?:just|only) [^.!?\\n]{2,60}[,.] it(?:'?s| is)\\b",
+      "regex": "(?i)\\b(?:it(?:'?s| is) not|(?:is|are)n'?t|is not|are not) (?:just|only) [^.!?\\n]{2,60}[,.;] (?:it|they|this)(?:'?s|'?re| is| are)\\b",
       "name": "\"It's not just X, it's Y\"",
       "fix": "Say the one thing you actually mean. Delete the setup half."
     },
