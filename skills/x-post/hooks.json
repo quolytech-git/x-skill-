@@ -1,0 +1,182 @@
+{
+  "version": "1.0",
+  "note": "21 hook formulas for X. On X the hook is not line 1 of a post, it is usually the whole post. A standard post is 280 weighted characters; a long post (Premium) is cut off in the timeline after roughly 280 characters behind 'Show more', and a thread is judged on post 1 alone. Every formula here has a template, a filled example, what it is for, and the way it usually gets ruined.",
+  "rules": [
+    "The first 280 characters are the post. Anything after them is a bonus for the people already convinced.",
+    "One idea per post. If it needs 'and also', it needs a thread or a second post.",
+    "Numbers beat adjectives. '41 to 67 signups a day' beats 'big jump' every time.",
+    "Cut the first word. Then try cutting the first sentence. On X the setup is almost always removable.",
+    "If the hook works with any other person's handle on it, it is not your hook.",
+    "Never announce a thread. If post 1 needs '🧵' to get the open, post 1 is not good enough."
+  ],
+  "hooks": [
+    {
+      "id": 1,
+      "name": "Contrarian Take",
+      "template": "{Common advice} is wrong. {One-line reason from your own experience}.",
+      "example": "Build in public is overrated. I got more customers from 3 private demos than 200 public updates.",
+      "best_for": "Replies and quote posts. Highest reply rate of any formula, because people want to argue.",
+      "trap": "Being contrarian about something nobody believes, or picking a fight you cannot back with a fact."
+    },
+    {
+      "id": 2,
+      "name": "Number Drop",
+      "template": "{Number}. {What it counts}. {What it means, in five words}.",
+      "example": "400 cold DMs. 11 replies. 2 customers. Cold DMs work, just not the way the gurus sell it.",
+      "best_for": "Experiments, challenges, launches. Anything with a countable result.",
+      "trap": "Rounding. '~400' and 'hundreds' read as made up. Use the real number."
+    },
+    {
+      "id": 3,
+      "name": "Mistake Receipt",
+      "template": "{Specific cost} is what {one mistake} cost me.",
+      "example": "$18,000 is what skipping a contract cost me last March.",
+      "best_for": "Trust. People repost the posts where you look bad.",
+      "trap": "A fake-humble mistake. 'I worked too hard' is not a mistake."
+    },
+    {
+      "id": 4,
+      "name": "Before / After",
+      "template": "{Time ago}: {before state}.\nToday: {after state}.",
+      "example": "Jan: $0 MRR, 0 users, a landing page.\nToday: $4,100 MRR, 212 users, the same landing page.",
+      "best_for": "Progress posts. The line break does the storytelling.",
+      "trap": "No gap. If before and after are close, the format makes it look smaller."
+    },
+    {
+      "id": 5,
+      "name": "The List Promise",
+      "template": "{N} {things} that {specific outcome}:",
+      "example": "6 lines from our onboarding emails that doubled day-2 retention:",
+      "best_for": "Thread openers and bookmarks. Lists get saved.",
+      "trap": "Generic list items. If item 3 could be in anyone's list, cut it."
+    },
+    {
+      "id": 6,
+      "name": "Screenshot Caption",
+      "template": "{One line that tells people what to look at in the image}.",
+      "example": "This is the moment our churn chart stopped going up. Look at the week we killed the free plan.",
+      "best_for": "Proof. An image stops the scroll; the caption tells them why to stay.",
+      "trap": "Captioning what the image already says. The caption is the part the image cannot say."
+    },
+    {
+      "id": 7,
+      "name": "Cold Open",
+      "template": "\"{A line someone actually said to you}\"\n\n{What happened next, in one line}.",
+      "example": "\"Can you just make it cheaper?\"\n\nI doubled the price instead. They signed the same day.",
+      "best_for": "Stories in one post. Dialogue is the fastest scene-setter there is.",
+      "trap": "Invented dialogue. If nobody said it, do not quote it."
+    },
+    {
+      "id": 8,
+      "name": "The Rule",
+      "template": "{Rule you follow}. {Why, in one sentence}.",
+      "example": "I never reply to a pitch the same day. Every deal I regretted, I said yes to before lunch.",
+      "best_for": "Positioning. A personal rule is an opinion people can adopt.",
+      "trap": "A rule everyone already follows. 'I always respond to customers' is not a rule, it is a job."
+    },
+    {
+      "id": 9,
+      "name": "Specific Question",
+      "template": "{Question only someone in your niche could answer}?",
+      "example": "Founders who raised prices on existing customers: did you grandfather them, and do you regret it?",
+      "best_for": "Replies, and learning what your audience actually thinks.",
+      "trap": "'What do you think about AI?' A broad question gets zero replies. A narrow one gets 50."
+    },
+    {
+      "id": 10,
+      "name": "Observation",
+      "template": "{Pattern you noticed that others have not said out loud}.",
+      "example": "Every SaaS with a good changelog also has low churn. I do not think the changelog is the reason.",
+      "best_for": "Quote posts and conversation starters. Smart observations get quoted.",
+      "trap": "Observing the obvious. If 100 people posted it this week, it is not an observation."
+    },
+    {
+      "id": 11,
+      "name": "Time Anchor",
+      "template": "{Task} used to take {long time}. Now it takes {short time}.",
+      "example": "Writing a proposal used to take me 5 hours. Now it takes 20 minutes.",
+      "best_for": "Tools and workflow posts. The ratio does the work.",
+      "trap": "An unbelievable ratio. 5 hours to 20 minutes reads true. 5 hours to 5 seconds reads like an ad."
+    },
+    {
+      "id": 12,
+      "name": "Comparison",
+      "template": "{Expensive option} vs {cheap option}. {Which won}.",
+      "example": "A $12k agency redesign vs a weekend with a template. The weekend converted better.",
+      "best_for": "Decisions people are facing right now.",
+      "trap": "A rigged comparison. If the loser never had a chance, nobody learns anything."
+    },
+    {
+      "id": 13,
+      "name": "One-Liner",
+      "template": "{One sentence that is either true and unsaid, or funny}.",
+      "example": "The best marketing tool is a product people mention at dinner.",
+      "best_for": "Reach. Short, quotable posts travel furthest on X.",
+      "trap": "A poster quote. If it sounds like a motivational slide, it is slop."
+    },
+    {
+      "id": 14,
+      "name": "Hot Status Update",
+      "template": "{What you are doing right now}. {What is at stake}.",
+      "example": "Launching on Product Hunt in 6 hours. If it flops I am going back to consulting.",
+      "best_for": "Building an audience that follows the story, not just the tips.",
+      "trap": "A status with no stake. 'Working on my app' gives nobody a reason to care."
+    },
+    {
+      "id": 15,
+      "name": "Myth / Fact",
+      "template": "Myth: {belief}.\nReality: {what you saw}.",
+      "example": "Myth: you need 10k followers to sell a course.\nReality: my first $9k came from 840 followers.",
+      "best_for": "Correcting your niche. Strong bookmark and quote rate.",
+      "trap": "A strawman myth that nobody actually believes."
+    },
+    {
+      "id": 16,
+      "name": "The Ask for Help",
+      "template": "{Specific problem you have right now}. {What you tried}. Anyone solved this?",
+      "example": "Our Stripe webhooks double-fire about 1 in 300 times. Idempotency keys did not fix it. Anyone solved this?",
+      "best_for": "Real replies from experts, and showing what you work on without bragging.",
+      "trap": "A fake ask that is a humblebrag. People can tell."
+    },
+    {
+      "id": 17,
+      "name": "Lesson in Hindsight",
+      "template": "{N} {years/months} of {thing}. The one lesson: {lesson}.",
+      "example": "6 years of freelancing. The one lesson: raise prices on new clients, not old ones.",
+      "best_for": "Authority, cheaply. The time does the credentialing.",
+      "trap": "A lesson everyone has heard. The lesson has to be one you paid for."
+    },
+    {
+      "id": 18,
+      "name": "Steal This",
+      "template": "{Useful thing}. Steal it: {the thing itself, in the post}.",
+      "example": "The cold email that got us 3 enterprise calls. Steal it: \"Saw you're hiring 4 SDRs. We replace 1. 15 min?\"",
+      "best_for": "Bookmarks and reposts. Give the whole thing, in the post.",
+      "trap": "Gating it. 'Reply GUIDE and I will DM it' is engagement bait, and people know."
+    },
+    {
+      "id": 19,
+      "name": "Prediction",
+      "template": "In {timeframe}, {specific, checkable prediction}.",
+      "example": "In 12 months, most B2B landing pages will have a live demo where the signup form is now.",
+      "best_for": "Debate and quote posts. Specific predictions get argued with.",
+      "trap": "An unfalsifiable prediction. 'AI will change everything' cannot be wrong, so it says nothing."
+    },
+    {
+      "id": 20,
+      "name": "Walk-Away",
+      "template": "I {turned down / quit / fired} {specific thing}. {Why, in one line}.",
+      "example": "I turned down a $40k contract last week. The client wanted a team of 5 and I am a team of 1.",
+      "best_for": "Values. What you say no to tells people what you are.",
+      "trap": "Bragging dressed as principle. Keep the number honest and the tone flat."
+    },
+    {
+      "id": 21,
+      "name": "Direct Value",
+      "template": "{How to do a specific thing}, in {N} steps:",
+      "example": "How to find your first 10 customers without ads, in 4 steps:",
+      "best_for": "Thread openers. The step count is a promise the reader can see the end of.",
+      "trap": "Steps that are not steps. 'Step 1: believe in yourself' ends the thread for everyone."
+    }
+  ]
+}
