@@ -260,7 +260,14 @@ def main():
     if not args.no_profile:
         path = args.profile or voice.default_profile_path()
         if args.profile or os.path.exists(path):
-            profile = voice.load_profile(path)
+            try:
+                profile = voice.load_profile(path)
+            except (OSError, ValueError) as e:
+                if args.profile:          # asked for this file: that is an error
+                    print(f"error: {e}", file=sys.stderr)
+                    sys.exit(2)
+                # The automatic profile is broken: score without it, but say so.
+                print(f"warning: skipping VOICE MATCH: {e}", file=sys.stderr)
     def read(p):
         if p == "-":
             return sys.stdin.read()

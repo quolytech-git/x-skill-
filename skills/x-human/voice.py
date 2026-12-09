@@ -254,9 +254,17 @@ def match(raw, profile):
 
 
 def load_profile(path=None):
+    """Raises FileNotFoundError if missing, ValueError if it is not a profile."""
     path = path or default_profile_path()
     with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+        try:
+            profile = json.load(fh)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"{path} is not valid JSON ({e.msg}); rebuild it with voice.py build") from None
+    if not isinstance(profile, dict) or not isinstance(profile.get("features"), dict) \
+            or "posts" not in profile:
+        raise ValueError(f"{path} is not a voice profile; rebuild it with voice.py build")
+    return profile
 
 
 TEXT_COLUMNS = ["post text", "tweet text", "text", "post", "tweet", "content", "full_text"]
@@ -344,6 +352,9 @@ def main():
         profile = load_profile(args.profile)
     except FileNotFoundError:
         print("error: no voice profile yet. Run: voice.py build posts.txt", file=sys.stderr)
+        sys.exit(2)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
         sys.exit(2)
 
     if args.cmd == "show":

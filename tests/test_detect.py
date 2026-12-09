@@ -99,6 +99,27 @@ class VoiceMatch(unittest.TestCase):
         self.assertNotEqual(verdict, "PASS")
         self.assertIn("lowercase", res["VOICE MATCH"][1])
 
+    def test_broken_profile_never_crashes(self):
+        import os, shutil, tempfile
+        home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, home)
+        bad = os.path.join(home, "voice_profile.json")
+        for content in ("{not json", "[1, 2]", "{}"):
+            with open(bad, "w", encoding="utf-8") as fh:
+                fh.write(content)
+            # automatic: warn and score with five checks
+            code, out, err = run("skills/x-human/detect.py", "-", stdin=self.OWN, env={"X_AGENT_HOME": home})
+            self.assertNotIn("Traceback", err)
+            self.assertIn("skipping VOICE MATCH", err)
+            self.assertNotIn("VOICE MATCH", out)
+            # explicit --profile: a clean error
+            code, _, err = run("skills/x-human/detect.py", "-", "--profile", bad, stdin=self.OWN)
+            self.assertEqual(code, 2)
+            self.assertNotIn("Traceback", err)
+            code, _, err = run("skills/x-human/voice.py", "match", "-", "--profile", bad, stdin=self.OWN)
+            self.assertEqual(code, 2)
+            self.assertNotIn("Traceback", err)
+
     def test_cli_autoloads_profile_and_no_profile_skips_it(self):
         import json, os, shutil, tempfile
         home = tempfile.mkdtemp()
