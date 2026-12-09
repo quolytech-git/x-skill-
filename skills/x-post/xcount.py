@@ -177,39 +177,50 @@ def _units(text, limit):
     return units
 
 
+# Pieces are only ever joined at whitespace, and no URL, emoji sequence or
+# character spans whitespace, so the weight of a join is the sum of its parts.
+# Keeping a running total makes splitting linear instead of quadratic.
+JOINS = {"first": "\n\n", "line": "\n", "": " "}
+
+
 def _cut_sentence(sent, limit):
     if weigh(sent) <= limit:
         return [sent]
-    out, cur = [], ""
+    out, cur, cur_w = [], "", 0
     for word in sent.split():
-        cand = (cur + " " + word).strip()
-        if weigh(cand) <= limit:
-            cur = cand
+        w = weigh(word)
+        if cur and cur_w + 1 + w <= limit:
+            cur, cur_w = cur + " " + word, cur_w + 1 + w
+            continue
+        if not cur and w <= limit:
+            cur, cur_w = word, w
             continue
         if cur:
             out.append(cur)
-        cur = word
-        while weigh(cur) > limit:          # one word longer than a post
+        cur, cur_w = word, w
+        while cur_w > limit:               # one word longer than a post
             head = fold_at(cur, limit)
             out.append(head)
             cur = cur[len(head):]
+            cur_w = weigh(cur)
     if cur:
         out.append(cur)
     return out
 
 
 def _pack(text, limit):
-    posts, cur = [], ""
+    posts, cur, cur_w = [], "", 0
     for piece, join in _units(text, limit):
+        w = weigh(piece)
         if not cur:
-            cur = piece
+            cur, cur_w = piece, w
             continue
-        cand = cur + {"first": "\n\n", "line": "\n", "": " "}[join] + piece
-        if weigh(cand) <= limit:
-            cur = cand
+        sep = JOINS[join]
+        if cur_w + len(sep) + w <= limit:
+            cur, cur_w = cur + sep + piece, cur_w + len(sep) + w
         else:
             posts.append(cur)
-            cur = piece
+            cur, cur_w = piece, w
     if cur:
         posts.append(cur)
     return posts

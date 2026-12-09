@@ -115,6 +115,43 @@ class Split(unittest.TestCase):
             for line in p.split("\n"):
                 self.assertIn(line, lines)       # every line intact, none glued together
 
+    def test_random_text_always_fits_and_loses_nothing(self):
+        import random, re
+        rng = random.Random(42)
+        vocab = ["ship", "it", "today.", "https://example.com/" + "p" * 40, "\U0001F680",
+                 "\U0001F468\u200d\U0001F469\u200d\U0001F467", "\u65e5\u672c\u8a9e", "x" * 300,
+                 "end!", "why?", "\n", "\n\n", "$2.2B", "@handle", "#tag"]
+        for _ in range(40):
+            text = " ".join(rng.choice(vocab) for _ in range(rng.randint(1, 400)))
+            for number in (False, True):
+                posts = X.split_thread(text, number=number)
+                for p in posts:
+                    self.assertLessEqual(X.weigh(p), 280)
+                strip = lambda s: re.sub(r"\s+", "", s)  # noqa: E731
+                joined = "".join(re.sub(r"\d+/\d+$", "", p.strip()) for p in posts) if number \
+                    else "".join(posts)
+                self.assertEqual(strip(joined), strip(text))
+
+    def test_splitting_work_is_linear(self):
+        # Count characters weighed instead of timing, so the test cannot be
+        # flaky on a slow machine. Recounting the post after every added word
+        # (the old behaviour) weighs each character thousands of times.
+        text = ("word " * 60 + ". ") * 400 + "word " * 20000
+        weighed = [0]
+        real = X.count
+
+        def counting(t):
+            weighed[0] += len(t)
+            return real(t)
+
+        X.count = counting
+        try:
+            posts = X.split_thread(text)
+        finally:
+            X.count = real
+        self.assertLess(weighed[0], 10 * len(text))
+        self.assertTrue(all(X.weigh(p) <= 280 for p in posts))
+
     def test_existing_breaks_are_kept(self):
         posts = X.split_thread("keep me alone\n---\nand me")
         self.assertEqual(posts, ["keep me alone", "and me"])
