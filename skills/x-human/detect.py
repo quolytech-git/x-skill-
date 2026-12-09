@@ -46,6 +46,7 @@ NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
 HANDLES = re.compile(r"(?<![\w@])@\w{1,15}")
 URL_RE = re.compile(r"https?://\S+|www\.\S+")
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
 MIN_WORDS = 12        # below this, word-rate checks are noise
 MIN_SENTENCES = 4     # below this, length variation is noise
 
@@ -173,6 +174,9 @@ CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 def run(text, lex):
     body = URL_RE.sub(" ", text)          # links are not prose
+    # Match on straight quotes, so "today’s" still hits the lexicon and
+    # counts as a contraction. FINGERPRINT still sees the raw curly quotes.
+    body = body.translate(QUOTES)
     results = {}
     results["BURSTINESS"] = check_burstiness(body)
     results["SPECIFICITY"] = check_specificity(body)
