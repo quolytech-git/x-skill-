@@ -1,6 +1,6 @@
 # The X agent skill
 
-Eleven Claude skills that run an X (Twitter) account. Free, MIT, no signup, no
+Twelve Claude skills that run an X (Twitter) account. Free, MIT, no signup, no
 API key, nothing to connect.
 
 One writes your posts from 21 hook formulas and counts them the way X counts.
@@ -48,7 +48,7 @@ Then spend ten minutes on `templates/voice.md`. Copy it to
 Claude and say "write my voice.md from these". Every skill reads that file.
 Skip it and everything comes out sounding like everyone else.
 
-## The eleven
+## The twelve
 
 | command | what it does |
 | --- | --- |
@@ -62,6 +62,7 @@ Skip it and everything comes out sounding like everyone else.
 | `/x-repurpose` | One video, newsletter, transcript or LinkedIn post into a week of X posts and a thread. |
 | `/x-dm` | The warm-up, the first DM, and the two follow-ups. Two. |
 | `/x-inbox` | Triages DMs and message requests into lead / collab / peer / ask / spam / scam, and names the tell for every scam. |
+| `/x-roundup` | Startup news for people who build in public. The week's biggest rounds, every figure checked against two sources, ten breakdown posts and a thread that each end on what a builder can take from it. |
 | `/x-audit` | Post-mortem on what you have already posted. Ranks by follows per 1k impressions and engagement rate, not impressions. |
 
 ## The tools

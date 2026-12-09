@@ -50,8 +50,8 @@ def commands():
 
 
 class Skills(unittest.TestCase):
-    def test_eleven_skills(self):
-        self.assertEqual(len(SKILLS), 11)
+    def test_twelve_skills(self):
+        self.assertEqual(len(SKILLS), 12)
 
     def test_frontmatter_name_matches_folder(self):
         for d in SKILLS:

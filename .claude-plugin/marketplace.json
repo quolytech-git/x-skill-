@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "x-agent",
-      "description": "Eleven Claude skills that run an X account, including a humanizer that strips the AI fingerprint and scores the draft on a five-check panel.",
+      "description": "Twelve Claude skills that run an X account, including a humanizer that strips the AI fingerprint and scores the draft on a five-check panel.",
       "source": "./",
       "category": "productivity"
     }
