@@ -106,6 +106,15 @@ class Split(unittest.TestCase):
             self.assertTrue(p.endswith(f"{i}/{n}"))
             self.assertLessEqual(X.weigh(p), 280)
 
+    def test_long_list_keeps_its_line_breaks(self):
+        lines = [f"Company {i}: example{i}.com/news/some-long-path" for i in range(12)]
+        posts = X.split_thread("\n".join(lines))
+        self.assertGreater(len(posts), 1)
+        for p in posts:
+            self.assertLessEqual(X.weigh(p), 280)
+            for line in p.split("\n"):
+                self.assertIn(line, lines)       # every line intact, none glued together
+
     def test_existing_breaks_are_kept(self):
         posts = X.split_thread("keep me alone\n---\nand me")
         self.assertEqual(posts, ["keep me alone", "and me"])

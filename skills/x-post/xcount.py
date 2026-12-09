@@ -152,20 +152,28 @@ def weigh(text):
 
 
 def _units(text, limit):
-    """(piece, starts_paragraph) pairs, each piece under the limit."""
+    """(piece, how it joins the previous piece) pairs, each under the limit.
+    The join is "first" (new paragraph), "line" (new line) or "" (same line)."""
     units = []
     for para in PARA_RE.split(text.strip()):
         para = para.strip()
         if not para:
             continue
         if weigh(para) <= limit:
-            units.append((para, True))
+            units.append((para, "first"))
             continue
+        # Too long: keep its own line breaks (a list stays a list), then
+        # sentences, then words.
         first = True
-        for sent in SENTENCE_RE.split(para):
-            for piece in _cut_sentence(sent, limit):
-                units.append((piece, first))
-                first = False
+        for line in para.split("\n"):
+            line = line.strip()
+            if not line:
+                continue
+            sents = [line] if weigh(line) <= limit else SENTENCE_RE.split(line)
+            for i, sent in enumerate(sents):
+                for j, piece in enumerate(_cut_sentence(sent, limit)):
+                    units.append((piece, "first" if first else ("line" if i == 0 and j == 0 else "")))
+                    first = False
     return units
 
 
@@ -192,11 +200,11 @@ def _cut_sentence(sent, limit):
 
 def _pack(text, limit):
     posts, cur = [], ""
-    for piece, new_para in _units(text, limit):
+    for piece, join in _units(text, limit):
         if not cur:
             cur = piece
             continue
-        cand = cur + ("\n\n" if new_para else " ") + piece
+        cand = cur + {"first": "\n\n", "line": "\n", "": " "}[join] + piece
         if weigh(cand) <= limit:
             cur = cand
         else:
