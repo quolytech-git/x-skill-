@@ -181,6 +181,15 @@ class Cli(Base):
         data = json.loads(out)
         self.assertIn("reach_multiple", data["metrics_available"])
 
+    def test_replies_only_export_says_so(self):
+        with open(self.csv, "w", encoding="utf-8", newline="") as fh:
+            fh.write("Post text,Impressions,Profile visits\n@a thanks,100,4\n@b agreed,50,1\n")
+        code, out, _ = run("skills/x-audit/analyze.py", self.csv, "--log", os.path.join(self.dir, "none"))
+        self.assertEqual(code, 0)
+        self.assertIn("only replies", out)
+        self.assertNotIn("TOP 5", out)
+        self.assertIn("REPLIES", out)
+
     def test_bad_file_exits_2(self):
         with open(self.csv, "w", encoding="utf-8") as fh:
             fh.write("a,b\n1,2\n")

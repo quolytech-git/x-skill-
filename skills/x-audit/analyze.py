@@ -360,6 +360,11 @@ def render(res, found_cols, out=sys.stdout):
     if missing:
         p(f"not in this export: {', '.join(missing)} (those checks are skipped, not guessed)")
     p("=" * 70)
+    if not res["posts"]:
+        p("No original posts in this export, only replies, so there is nothing to rank.")
+        _render_replies(res, p)
+        p("")
+        return
     p("MEDIANS  " + "  ".join(f"{METRICS[k]} {_fmt(k, v)}" for k, v in res["medians"].items()))
     p("\nTOP 5")
     for r in res["top"]:
@@ -402,12 +407,16 @@ def render(res, found_cols, out=sys.stdout):
             p(f"  DO MORE   {', '.join(do_more)}")
         if do_less:
             p(f"  DO LESS   {', '.join(do_less)}")
+    _render_replies(res, p)
+    p("")
+
+
+def _render_replies(res, p):
     rs = res["replies_summary"]
     if rs:
         p(f"\nREPLIES  ·  {rs['count']}  ·  median engagement {_fmt('engagement_rate', rs['median_engagement_rate'])}")
         for r in rs["top_by_profile_visits"]:
             p(f"  {int(r.get('profile_visits') or 0)} profile visits  \"{_preview(r['text'])}\"")
-    p("")
 
 
 def _jsonable(res):
