@@ -35,6 +35,11 @@ things that stand alone:
 | **Mistakes** | every admission of something that went wrong | #3 Mistake Receipt |
 | **Lines** | every sentence already quotable as it is | #13 One-Liner, nearly untouched |
 
+Before planning, check each extract against what the user already posted:
+`python3 ../x-post/xlog.py check extract.txt`. An extract that comes back
+`REPEAT` or `SAME IDEA` is a post they have already made; drop it or find a
+new angle, and say which.
+
 List what you found, with counts, before writing anything. If the asset
 yields fewer than five items, it is thin, and posts squeezed out of it will
 be thin too. Say that.
