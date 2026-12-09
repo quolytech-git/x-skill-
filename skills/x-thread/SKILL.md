@@ -57,14 +57,29 @@ LAST     CLOSE     one action: follow for the next one, reply with X, or the
 
 ## Write it as one file
 
-Separate posts with a line containing only `---`. That file is what the two
+Separate posts with a line containing only `---`. That file is what the
 checks read:
 
 ```bash
 python3 ../x-post/xcount.py thread.txt              # every post under the limit
+python3 ../x-post/xlog.py check thread.txt          # not a repeat of an old thread
 python3 ../x-human/humanize.py thread.txt -o clean.txt --report
 python3 ../x-human/detect.py thread.txt clean.txt    # whole thread
+python3 ../x-human/voice.py match clean.txt          # per post, if a profile exists
 ```
+
+**Starting from a long draft?** Do not cut it by hand. The splitter cuts at
+paragraph breaks first, then sentences, never mid-sentence, keeps URLs whole
+and leaves any `---` breaks already there:
+
+```bash
+python3 ../x-post/xcount.py draft.txt --split -o thread.txt
+python3 ../x-post/xcount.py draft.txt --split --number -o thread.txt   # adds 1/N
+```
+
+Then edit the result: the splitter makes every post fit, but it cannot make
+every post stand alone. Rewrite any post that only makes sense after the one
+before it.
 
 Then save post 1 on its own and run `detect.py` on it too. A thread can pass
 as a whole while post 1, the only one most people read, still has a tell.
@@ -89,8 +104,9 @@ Reply "yes" to log it, or tell me which post to change.
 Then each post in its own fenced block, numbered, so the user can copy them
 one at a time into X's composer.
 
-**Never publish.** The user posts the thread. On "yes", append it to
-`~/.claude/x/log.md` with the date, the hook number and the text of post 1.
+**Never publish.** The user posts the thread. On "yes", log it:
+`python3 ../x-post/xlog.py add thread.txt --hook 21` (logged as a thread
+automatically, because it has `---` breaks).
 
 **Never fabricate.** Steps the user has not done, results they did not get
 and screenshots they do not have stay out. Missing numbers come back as
