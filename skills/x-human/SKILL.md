@@ -3,7 +3,8 @@ name: x-human
 description: >-
   Strip the machine fingerprint out of any X (Twitter) draft - em dashes, AI
   slop words, invisible characters, thread emoji - and score it against a
-  five-check panel before it goes out. Use whenever text needs to sound human,
+  panel of five generic checks plus a sixth, VOICE MATCH, that compares it with
+  the user's own past posts. Use whenever text needs to sound human,
   when the user says humanize, "does this sound like AI", "remove the em
   dashes", "de-slop this", or before any X post, thread, reply, quote or DM is
   shown to the user.
@@ -11,13 +12,15 @@ description: >-
 
 # x-human
 
-Two tools live in this folder and they both actually run. Use them. Do not
+Three tools live in this folder and they all actually run. Use them. Do not
 eyeball this.
 
 ```bash
 python3 humanize.py draft.txt --report        # clean it, show what changed
-python3 detect.py draft.txt                    # score it, five checks
+python3 detect.py draft.txt                    # score it: 5 checks, 6 with a voice profile
 python3 detect.py before.txt after.txt         # prove the delta
+python3 voice.py build posts.txt               # learn the user's voice (once)
+python3 voice.py match draft.txt               # every habit the draft breaks
 ```
 
 On Windows, `python` instead of `python3`. Both scripts take `-` for stdin.
@@ -67,9 +70,37 @@ a sentence needs judgement:
 That list is your job. Rewrite each flagged line by hand, keeping the meaning,
 then re-run `detect.py`.
 
-## The five checks
+## The voice profile: do this first
 
-`detect.py` scores five signals 0-100, higher is more human:
+The five generic checks can only say a draft sounds like *a* person. To check
+it sounds like *this* person, build a profile once from 15-50 of their own
+posts, separated by `---`, or straight from their X analytics export:
+
+```bash
+python3 voice.py build posts.txt
+python3 voice.py build --csv analytics.csv     # replies and reposts skipped
+python3 voice.py show                          # what it learned
+```
+
+It measures habits that are easy to count and hard to fake: length, lines,
+words per sentence, lowercase starts, all-lowercase posts, ending
+punctuation, questions, exclamation marks, emoji, hashtags, numbers, em
+dashes, contractions and first person. Only a strong habit (80%+ of posts
+one way) is held against a draft. The profile is saved to
+`~/.claude/x/voice_profile.json`; rebuild it every month or so.
+
+Once it exists, `detect.py` loads it automatically and adds **VOICE MATCH**
+as a sixth check. `voice.py match` lists every broken habit in plain words:
+"You start 100% of posts in lowercase. This one starts with a capital." Fix
+those by hand: they are the difference between a clean draft and the user's
+draft. `--no-profile` turns the sixth check off for one run.
+
+If the user has fewer than 5 posts, there is no profile. Say so and run the
+five generic checks.
+
+## The checks
+
+`detect.py` scores each signal 0-100, higher is more human:
 
 | check | what it measures | machine looks like |
 | --- | --- | --- |
@@ -78,6 +109,7 @@ then re-run `detect.py`.
 | SLOP DENSITY | lexicon hits per 100 words | stock vocabulary |
 | FINGERPRINT | invisible chars, em dashes, curly quotes per 1k chars | typographically perfect |
 | VOICE | contractions, person, structural tells | no contractions, staged reveals |
+| VOICE MATCH | the draft against the user's own habits (needs a profile) | right for someone, wrong for them |
 
 **Short posts.** Most X posts are too short for some checks. A check that
 cannot see enough text (under 4 sentences for burstiness, under 12 words for
@@ -108,7 +140,8 @@ behalf, and do not tell a user their text is undetectable.
 
 1. `humanize.py draft.txt -o clean.txt --report`
 2. Read the structural flags. Rewrite those lines yourself.
-3. `detect.py draft.txt clean.txt` to show the before and after.
+3. `detect.py draft.txt clean.txt` to show the before and after. With a
+   voice profile, fix every habit `voice.py match clean.txt` names.
 4. If the verdict is not PASS, fix the weakest check named in the output and
    go again. Two rounds is normal. Five means the draft was written by
    formula, and the fix is a different draft, not more passes.
