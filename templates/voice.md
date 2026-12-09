@@ -8,6 +8,11 @@ If you would rather not fill it in by hand, paste ten of your own posts into
 Claude and say "write my voice.md from these". On X, ten short posts tell you
 more than three long ones.
 
+This file holds what only you can say: who you write for, your positions,
+what is off limits. The measurable habits (length, lowercase, punctuation,
+emoji) are learned from your real posts instead, by
+`skills/x-human/voice.py build posts.txt`, and checked on every draft.
+
 ---
 
 ## Who I am
