@@ -63,7 +63,9 @@ def scale(value, human, machine):
 
 
 def sentences(text):
-    return [s.strip() for s in SENT_RE.findall(text) if len(s.split()) > 2]
+    # Two-word punches ("Kept 2.") are real variation on X, so they count.
+    # Single tokens ("1/", "---") do not.
+    return [s.strip() for s in SENT_RE.findall(text) if len(s.split()) >= 2]
 
 
 def words(text):
