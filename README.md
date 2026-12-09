@@ -296,7 +296,7 @@ it comes back with `{{your number}}` in it and a flag, every time.
 python -m unittest discover -s tests
 ```
 
-94 tests, run on every push by GitHub Actions on Linux and Windows,
+103 tests, run on every push by GitHub Actions on Linux and Windows,
 Python 3.9 and 3.12. Besides unit tests for every tool, two tests check
 the pack as a whole:
 
