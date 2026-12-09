@@ -118,14 +118,18 @@ the full text, so `/x-audit` has a history to work from later.
 OPTIONS
 1. #11 Time Anchor
    Writing a proposal used to take me 5 hours. Now it takes 20 minutes.
-   Same template every time. The 4 hours 40 were me rewriting the pricing table.
+   The other 4 hours 40 were {{what they actually went on}}.
 
 2. #12 Comparison
-   A $12k proposal writer vs a weekend and a template. The weekend won,
-   and it has written 31 proposals since.
+   Hiring someone to write proposals vs one weekend building our own tool.
+   The weekend won. {{proposals sent with it so far}} proposals later.
 
-3. #3 Mistake Receipt
-   For two years I billed clients for hours I spent formatting proposals.
+3. #2 Number Drop
+   5 hours. 20 minutes. Same proposal, same quality, one internal tool.
 
-Shipping #1: the ratio is believable and the second line says why.
+Shipping #1: the ratio is believable and the second line is the story,
+once you fill it in.
+
+FLAG  2 placeholders. I will not guess what the 4h40 went on or how many
+      proposals you have sent. Tell me and I will finish the post.
 ```
