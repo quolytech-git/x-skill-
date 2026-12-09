@@ -153,7 +153,7 @@ class Split(unittest.TestCase):
         self.assertTrue(all(X.weigh(p) <= 280 for p in posts))
 
     def test_numbering_past_99_posts_still_fits(self):
-        text = " ".join(("x" * 270 + ".") for _ in range(120))
+        text = " ".join(("x" * 272 + ".") for _ in range(120))   # 273: fills a 99/99 budget exactly
         posts = X.split_thread(text, number=True)
         self.assertGreaterEqual(len(posts), 100)
         for p in posts:
