@@ -44,7 +44,9 @@ LEX = os.path.join(HERE, "slop.json")
 # URLs, emails, then X entities: @handle, #hashtag, $CASHTAG.
 URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+"
                     r"|(?<![\w@])@\w{1,15}|(?<![\w#])#\w+|(?<![\w$])\$[A-Za-z]{1,6}\b")
-SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
+# A full stop between digits ("$2.2B", "3.5x") is a decimal point, not the end
+# of a sentence.
+SENT_RE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]*")
 
 
 def load_lexicon(path=LEX):

@@ -40,6 +40,10 @@ class Verdicts(unittest.TestCase):
         _, _, verdict = D.run("It is not just a tool, it is a mindset. Thoughts?", LEX)
         self.assertNotEqual(verdict, "PASS")
 
+    def test_decimal_points_do_not_split_sentences(self):
+        self.assertEqual(D.sentences("It raised $1.5B at a $2.2B valuation. Then it hired 3.5x more people."),
+                         ["It raised $1.5B at a $2.2B valuation.", "Then it hired 3.5x more people."])
+
     def test_urls_do_not_count_as_words(self):
         a = D.check_specificity("word " * 20)[0]
         b = D.check_specificity("word " * 20 + "https://example.com/" + "a/" * 40)[0]

@@ -49,7 +49,9 @@ sys.path.insert(0, HERE)
 import voice  # noqa: E402  (voice.py, next to this file)
 sys.path.pop(0)
 
-SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
+# A full stop between digits ("$2.2B", "3.5x") is a decimal point, not the end
+# of a sentence.
+SENT_RE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z']+")
 CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)

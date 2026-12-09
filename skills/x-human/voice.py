@@ -58,7 +58,9 @@ URL_RE = re.compile(r"https?://\S+|www\.\S+")
 HANDLE_RE = re.compile(r"(?<![\w@])@\w{1,15}")
 HASHTAG_RE = re.compile(r"(?<![\w#])#\w+")
 WORD_RE = re.compile(r"[A-Za-z']+")
-SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
+# A full stop between digits ("$2.2B", "3.5x") is a decimal point, not the end
+# of a sentence.
+SENT_RE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]*")
 CONTRACTION_RE = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 FIRST_PERSON_RE = re.compile(r"\b(?:i|i'm|i've|i'd|i'll|me|my|mine)\b", re.IGNORECASE)
 NUMBER_RE = re.compile(r"\d[\d,.]*")
