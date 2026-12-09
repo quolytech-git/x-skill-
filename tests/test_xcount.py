@@ -67,5 +67,56 @@ class Cli(unittest.TestCase):
         self.assertIn("Show more", out)
 
 
+class Split(unittest.TestCase):
+    LONG = ("Para one sentence. " * 8 + "\n\n" + "Second para keeps going here. " * 14
+            + "\n\nSee https://example.com/" + "x" * 300 + " for more.\n\n" + "W" * 600)
+
+    def words(self, posts):
+        import re
+        return "".join(re.sub(r"\s+|\d+/\d+$", "", p) for p in posts)
+
+    def test_every_post_fits(self):
+        for limit in (280, 140):
+            for p in X.split_thread(self.LONG, limit):
+                self.assertLessEqual(X.weigh(p), limit)
+
+    def test_no_text_lost_or_reordered(self):
+        import re
+        posts = X.split_thread(self.LONG)
+        self.assertEqual("".join(re.sub(r"\s+", "", p) for p in posts),
+                         re.sub(r"\s+", "", self.LONG))
+
+    def test_url_is_never_cut(self):
+        url = "https://example.com/" + "x" * 300
+        self.assertTrue(any(url in p for p in X.split_thread(self.LONG)))
+
+    def test_short_paragraphs_stay_together(self):
+        posts = X.split_thread("one.\n\ntwo.\n\nthree.")
+        self.assertEqual(posts, ["one.\n\ntwo.\n\nthree."])
+
+    def test_cuts_at_sentence_not_mid_sentence(self):
+        text = ("This is sentence number one of many. " * 12).strip()
+        for p in X.split_thread(text):
+            self.assertTrue(p.endswith("."), p[-20:])
+
+    def test_numbering_fits_and_counts(self):
+        posts = X.split_thread(self.LONG, number=True)
+        n = len(posts)
+        for i, p in enumerate(posts, 1):
+            self.assertTrue(p.endswith(f"{i}/{n}"))
+            self.assertLessEqual(X.weigh(p), 280)
+
+    def test_existing_breaks_are_kept(self):
+        posts = X.split_thread("keep me alone\n---\nand me")
+        self.assertEqual(posts, ["keep me alone", "and me"])
+
+    def test_cli_split_stdout_is_clean_thread(self):
+        code, out, err = run("skills/x-post/xcount.py", "-", "--split", stdin=self.LONG)
+        self.assertEqual(code, 0)
+        self.assertIn("\n---\n", out)
+        self.assertNotIn("THREAD", out)       # report goes to stderr
+        self.assertIn("THREAD", err)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,13 @@ Usage
   pbpaste | python3 xcount.py -
   python3 xcount.py draft.txt --premium      # 25,000 limit, fold at 280
   python3 xcount.py draft.txt --json
+  python3 xcount.py long.txt --split              # cut into a thread, print it
+  python3 xcount.py long.txt --split --number -o thread.txt
+
+--split cuts at paragraph breaks first, then sentences, then words, and only
+cuts inside a word when a single word is over the limit. Posts that already
+fit are left alone, so it is safe to run on a thread you have half-split by
+hand. --number adds "1/N" at the end of each post and reserves room for it.
 """
 
 import argparse
@@ -135,16 +142,115 @@ def fold_at(text, limit=LIMIT):
     return "".join(out)
 
 
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+PARA_RE = re.compile(r"\n[ \t]*\n")
+NUMBER_RESERVE = len("\n\n99/99")
+
+
+def weigh(text):
+    return count(text)["weighted"]
+
+
+def _units(text, limit):
+    """(piece, starts_paragraph) pairs, each piece under the limit."""
+    units = []
+    for para in PARA_RE.split(text.strip()):
+        para = para.strip()
+        if not para:
+            continue
+        if weigh(para) <= limit:
+            units.append((para, True))
+            continue
+        first = True
+        for sent in SENTENCE_RE.split(para):
+            for piece in _cut_sentence(sent, limit):
+                units.append((piece, first))
+                first = False
+    return units
+
+
+def _cut_sentence(sent, limit):
+    if weigh(sent) <= limit:
+        return [sent]
+    out, cur = [], ""
+    for word in sent.split():
+        cand = (cur + " " + word).strip()
+        if weigh(cand) <= limit:
+            cur = cand
+            continue
+        if cur:
+            out.append(cur)
+        cur = word
+        while weigh(cur) > limit:          # one word longer than a post
+            head = fold_at(cur, limit)
+            out.append(head)
+            cur = cur[len(head):]
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _pack(text, limit):
+    posts, cur = [], ""
+    for piece, new_para in _units(text, limit):
+        if not cur:
+            cur = piece
+            continue
+        cand = cur + ("\n\n" if new_para else " ") + piece
+        if weigh(cand) <= limit:
+            cur = cand
+        else:
+            posts.append(cur)
+            cur = piece
+    if cur:
+        posts.append(cur)
+    return posts
+
+
+def split_thread(text, limit=LIMIT, number=False):
+    """Split text into posts that each fit `limit`. Existing --- breaks stay."""
+    budget = limit - NUMBER_RESERVE if number else limit
+    posts = []
+    for chunk in SPLIT_RE.split(text):
+        if not chunk.strip():
+            continue
+        if weigh(chunk) <= budget:
+            posts.append(chunk.strip())
+        else:
+            posts.extend(_pack(chunk, budget))
+    if number:
+        posts = [f"{p}\n\n{i}/{len(posts)}" for i, p in enumerate(posts, 1)]
+    return posts
+
+
 def main():
     ap = argparse.ArgumentParser(description="Count a post or thread the way X does.")
     ap.add_argument("input", nargs="?", default="-", help="file, or - for stdin")
     ap.add_argument("--premium", action="store_true", help="use the 25,000 long-post limit")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--split", action="store_true", help="cut the text into a thread")
+    ap.add_argument("--number", action="store_true", help="with --split, add 1/N to each post")
+    ap.add_argument("--limit", type=int, help="override the per-post limit")
+    ap.add_argument("-o", "--out", help="with --split, write the thread here")
     args = ap.parse_args()
 
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    limit = args.limit or (PREMIUM_LIMIT if args.premium else LIMIT)
+
+    if args.split:
+        thread = "\n---\n".join(split_thread(raw, limit, args.number)) + "\n"
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as fh:
+                fh.write(thread)
+            print(f"wrote {args.out}", file=sys.stderr)
+        else:
+            sys.stdout.write(thread)
+        raw = thread
+        # The check below goes to stderr so stdout stays a clean thread.
+        sys.stdout.flush()
+        sys.stdout = sys.stderr
+
     posts = [p for p in SPLIT_RE.split(raw) if p.strip()]
-    limit = PREMIUM_LIMIT if args.premium else LIMIT
 
     results = []
     for n, post in enumerate(posts, 1):
