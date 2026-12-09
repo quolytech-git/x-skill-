@@ -14,8 +14,16 @@ gets executed. Run it once a week, on the same day.
 
 ## Input
 
-If `~/.claude/x/voice.md` and `~/.claude/x/log.md` exist, read them: the plan
-should not repeat a theme from the last fortnight. If they do not exist, ask
+Read `~/.claude/x/voice.md` if it exists, and see what already went out:
+
+```bash
+python3 ../x-post/xlog.py recent --days 14
+```
+
+The plan should not repeat a theme from the last fortnight, and it should
+spread the hook formulas: the `hooks:` line shows which ones are overused. If
+the user ran `/x-audit`, put the formulas and traits it marked strong into
+more slots. If they do not exist, ask
 for four things and write them down:
 
 1. What the user sells or builds, and for whom.
