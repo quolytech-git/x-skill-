@@ -1,4 +1,3 @@
-import json
 import os
 import shutil
 import tempfile
@@ -114,6 +113,15 @@ class Cli(unittest.TestCase):
         self.assertEqual(len(V.posts_from_csv(csv_path)), len(posts))
         code, _, _ = run("skills/x-human/voice.py", "build", "--csv", csv_path, env=self.env)
         self.assertEqual(code, 0)
+
+    def test_build_from_csv_without_text_column_is_a_clean_error(self):
+        bad = os.path.join(self.home, "bad.csv")
+        with open(bad, "w", encoding="utf-8") as fh:
+            fh.write("id,impressions\n1,100\n")
+        code, _, err = run("skills/x-human/voice.py", "build", "--csv", bad, env=self.env)
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+        self.assertIn("no text column", err)
 
     def test_match_without_profile_explains(self):
         code, _, err = run("skills/x-human/voice.py", "match", "-", stdin="hi", env=self.env)

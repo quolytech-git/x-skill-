@@ -316,15 +316,18 @@ def main():
     m.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
+    def read(p):
+        if p == "-":
+            return sys.stdin.read()
+        with open(p, encoding="utf-8") as fh:
+            return fh.read()
+
     if args.cmd == "build":
-        if args.csv:
-            posts = posts_from_csv(args.csv, args.include_replies)
-        elif args.input:
-            raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-            posts = split_posts(raw)
-        else:
+        if not args.csv and not args.input:
             ap.error("give a posts file or --csv")
         try:
+            posts = (posts_from_csv(args.csv, args.include_replies) if args.csv
+                     else split_posts(read(args.input)))
             profile = build(posts)
         except ValueError as e:
             print(f"error: {e}", file=sys.stderr)
@@ -347,7 +350,7 @@ def main():
         render_profile(profile)
         return
 
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    raw = read(args.input)
     score, per_post = match(raw, profile)
     if args.json:
         print(json.dumps({"voice_match": score, "posts": per_post}, indent=2))
