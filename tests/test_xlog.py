@@ -121,8 +121,12 @@ class Cli(unittest.TestCase):
 
     def test_bad_log_line_is_skipped(self):
         with open(self.log, "w", encoding="utf-8") as fh:
-            fh.write("not json\n" + json.dumps(entry("valid post here")) + "\n")
+            fh.write("not json\n[1, 2]\n{\"date\": \"2026-12-01\"}\n{\"text\": null}\n"
+                     + json.dumps(entry("valid post here")) + "\n")
         self.assertEqual(len(L.read_log(self.log)), 1)
+        code, out, err = self.x("check", "-", stdin="valid post here")
+        self.assertNotIn("Traceback", err)
+        self.assertIn("REPEAT", out)
 
 
 if __name__ == "__main__":

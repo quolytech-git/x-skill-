@@ -91,9 +91,11 @@ def read_log(path):
             line = line.strip()
             if line:
                 try:
-                    out.append(json.loads(line))
+                    entry = json.loads(line)
                 except json.JSONDecodeError:
                     continue      # a hand-edited bad line should not kill the guard
+                if isinstance(entry, dict) and isinstance(entry.get("text"), str):
+                    out.append(entry)
     return out
 
 
