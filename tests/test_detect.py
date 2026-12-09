@@ -3,7 +3,8 @@ import unittest
 from _load import load, run
 
 D = load("skills/x-human/detect.py")
-LEX = D.json.load(open(D.LEX, encoding="utf-8"))
+with open(D.LEX, encoding="utf-8") as _fh:
+    LEX = D.json.load(_fh)
 
 AI = ("In today\u2019s fast-paced world, AI isn\u2019t just a tool \u2014 it\u2019s a game changer. \U0001F680\n\n"
       "I spent 30 days testing 12 tools so you don\u2019t have to.\n\n"
@@ -50,8 +51,9 @@ class Cli(unittest.TestCase):
         import os, tempfile
         d = tempfile.mkdtemp()
         a, b = os.path.join(d, "a.txt"), os.path.join(d, "b.txt")
-        open(a, "w", encoding="utf-8").write(AI)
-        open(b, "w", encoding="utf-8").write(HUMAN)
+        for name, text in ((a, AI), (b, HUMAN)):
+            with open(name, "w", encoding="utf-8") as fh:
+                fh.write(text)
         code, out, _ = run("skills/x-human/detect.py", a, b)
         self.assertEqual(code, 0)
         self.assertIn("FLAGGED  ->", out)
