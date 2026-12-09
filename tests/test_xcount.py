@@ -152,6 +152,13 @@ class Split(unittest.TestCase):
         self.assertLess(weighed[0], 10 * len(text))
         self.assertTrue(all(X.weigh(p) <= 280 for p in posts))
 
+    def test_numbering_past_99_posts_still_fits(self):
+        text = " ".join(("x" * 270 + ".") for _ in range(120))
+        posts = X.split_thread(text, number=True)
+        self.assertGreaterEqual(len(posts), 100)
+        for p in posts:
+            self.assertLessEqual(X.weigh(p), 280, p[-12:])
+
     def test_existing_breaks_are_kept(self):
         posts = X.split_thread("keep me alone\n---\nand me")
         self.assertEqual(posts, ["keep me alone", "and me"])

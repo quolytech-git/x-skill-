@@ -228,15 +228,21 @@ def _pack(text, limit):
 
 def split_thread(text, limit=LIMIT, number=False):
     """Split text into posts that each fit `limit`. Existing --- breaks stay."""
-    budget = limit - NUMBER_RESERVE if number else limit
-    posts = []
-    for chunk in SPLIT_RE.split(text):
-        if not chunk.strip():
-            continue
-        if weigh(chunk) <= budget:
-            posts.append(chunk.strip())
-        else:
-            posts.extend(_pack(chunk, budget))
+    reserve = NUMBER_RESERVE if number else 0
+    while True:
+        budget = limit - reserve
+        posts = []
+        for chunk in SPLIT_RE.split(text):
+            if not chunk.strip():
+                continue
+            if weigh(chunk) <= budget:
+                posts.append(chunk.strip())
+            else:
+                posts.extend(_pack(chunk, budget))
+        needed = len(f"\n\n{len(posts)}/{len(posts)}") if number else 0
+        if needed <= reserve:
+            break
+        reserve = needed           # 100+ posts: "100/120" needs more room
     if number:
         posts = [f"{p}\n\n{i}/{len(posts)}" for i, p in enumerate(posts, 1)]
     return posts
