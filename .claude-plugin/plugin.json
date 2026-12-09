@@ -1,0 +1,11 @@
+{
+  "name": "x-agent",
+  "description": "Eleven Claude skills that run an X (Twitter) account: posts off 21 hook formulas, threads, replies to bigger accounts, mentions, profile score, weekly plan, DMs, inbox triage, repurposing, audits, and a humanizer that strips the AI fingerprint and scores the draft before it goes out.",
+  "version": "1.0.0",
+  "author": {
+    "name": "quolytech"
+  },
+  "repository": "https://github.com/quolytech-git/x-skill-",
+  "license": "MIT",
+  "keywords": ["x", "twitter", "threads", "content", "writing", "humanizer", "social", "marketing"]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "x-agent-skill",
+  "description": "The X (Twitter) agent skill pack for Claude",
+  "owner": {
+    "name": "quolytech"
+  },
+  "plugins": [
+    {
+      "name": "x-agent",
+      "description": "Eleven Claude skills that run an X account, including a humanizer that strips the AI fingerprint and scores the draft on a five-check panel.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
