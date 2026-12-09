@@ -1,0 +1,39 @@
+shipped the new onboarding today. 3 screens instead of 7
+---
+honestly the best growth hack is answering every support email yourself
+---
+we're at 212 users. no ads. just replies and a waitlist
+---
+spent 4 hours on a bug that was a typo in an env var. classic
+---
+pricing page v3 is live. went from 41 to 67 signups a day
+---
+nobody reads your docs. they read your error messages
+---
+i keep a list of every feature request. 80% are the same 5 things
+---
+killed the free plan last week. churn went down, not up
+---
+building in public is fun until you have to post the bad month
+---
+my whole stack is postgres, one vps and a cron job. it's fine
+---
+the hardest part of a side project is week 3
+---
+talked to 9 customers this week. 6 asked for the same export button
+---
+writing the changelog is my favourite part of shipping
+---
+you don't need a cofounder, you need a deadline
+---
+first $1k month. took 14 months. worth it
+---
+stopped doing calls before the trial. conversion didn't move
+---
+if your landing page needs a video to explain it, the page is the problem
+---
+we rewrote the emails in plain text. open rate up 11 points
+---
+i'm bad at marketing so i just answer questions in public
+---
+deleted 4,000 lines today. app is faster and nobody noticed
