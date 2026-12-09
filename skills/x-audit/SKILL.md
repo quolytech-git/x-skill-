@@ -25,8 +25,31 @@ Ask for whichever the user has:
 - Or just the posts with their like and reply counts, which is enough for a
   first pass.
 
-Also read `~/.claude/x/log.md` if it exists: it records which hook formula
-each post used.
+## Run the engine on a CSV
+
+If the user has the export, do not do the maths by hand. Run:
+
+```bash
+python3 analyze.py export.csv                     # add --followers 2140 for reach multiple
+python3 analyze.py export.csv --json              # to work with the numbers
+```
+
+It reads the current and the older X export formats, works out every metric
+below per post, sets one-off viral posts aside so they do not skew the
+averages, separates replies from posts, and links each post to its hook
+formula through the `xlog.py` log (`~/.claude/x/log.jsonl`). Then it compares
+every trait (a number in it, a question, a link, emoji, length, hook, day,
+hour) against the rest with a permutation test, and labels each result
+strong, likely or weak. It does not report patterns from fewer than 10
+posts, and it puts timing last.
+
+Present its output; do not recompute it. Add judgement on top: why the
+strong patterns might hold, and what to test next. If the export lacks a
+column (no follows, no bookmarks), the engine says so. Do not estimate the
+missing numbers.
+
+Screenshots or pasted counts only: do the maths below by hand, show the
+working, and say that the sample is too small for patterns if it is.
 
 ## What to actually measure
 
