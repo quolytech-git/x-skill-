@@ -1,6 +1,6 @@
 import unittest
 
-from _load import load, run
+from _load import load, path, run
 
 D = load("skills/x-human/detect.py")
 with open(D.LEX, encoding="utf-8") as _fh:
@@ -54,10 +54,60 @@ class Cli(unittest.TestCase):
         for name, text in ((a, AI), (b, HUMAN)):
             with open(name, "w", encoding="utf-8") as fh:
                 fh.write(text)
-        code, out, _ = run("skills/x-human/detect.py", a, b)
+        code, out, _ = run("skills/x-human/detect.py", a, b, env={"X_AGENT_HOME": d})
         self.assertEqual(code, 0)
         self.assertIn("FLAGGED  ->", out)
         self.assertIn("PASS", out)
+
+
+class VoiceMatch(unittest.TestCase):
+    """The sixth check: the draft against the user's own voice profile."""
+
+    @classmethod
+    def setUpClass(cls):
+        V = load("skills/x-human/voice.py")
+        with open(path("tests/fixtures/voice_casual.txt"), encoding="utf-8") as fh:
+            cls.profile = V.build(V.split_posts(fh.read()))
+
+    OWN = "moved the signup button above the fold. 23 more trials this week"
+    # Specific and human, so the five generic checks pass it, but written with
+    # capitals and full stops by someone who posts in lowercase fragments.
+    OTHER = ("Moved our signup button above the fold on Tuesday. Trials went from 41 to "
+             "64 this week, which I did not expect.")
+
+    def test_no_profile_means_five_checks(self):
+        res, _, _ = D.run(self.OWN, LEX)
+        self.assertNotIn("VOICE MATCH", res)
+        self.assertEqual(len(res), 5)
+
+    def test_own_voice_passes_with_sixth_check(self):
+        res, _, verdict = D.run(self.OWN, LEX, self.profile)
+        self.assertEqual(len(res), 6)
+        self.assertGreaterEqual(res["VOICE MATCH"][0], 85)
+        self.assertEqual(verdict, "PASS")
+
+    def test_human_but_not_you_is_blocked(self):
+        # Clean, human-sounding text in someone else's voice passes the five
+        # generic checks but fails the sixth.
+        _, _, generic = D.run(self.OTHER, LEX)
+        res, _, verdict = D.run(self.OTHER, LEX, self.profile)
+        self.assertEqual(generic, "PASS")
+        self.assertNotEqual(verdict, "PASS")
+        self.assertIn("lowercase", res["VOICE MATCH"][1])
+
+    def test_cli_autoloads_profile_and_no_profile_skips_it(self):
+        import json, os, shutil, tempfile
+        home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, home)
+        with open(os.path.join(home, "voice_profile.json"), "w", encoding="utf-8") as fh:
+            json.dump(self.profile, fh)
+        env = {"X_AGENT_HOME": home}
+        code, out, _ = run("skills/x-human/detect.py", "-", stdin=self.OTHER, env=env)
+        self.assertIn("VOICE MATCH", out)
+        self.assertEqual(code, 1)
+        code, out, _ = run("skills/x-human/detect.py", "-", "--no-profile", stdin=self.OTHER, env=env)
+        self.assertNotIn("VOICE MATCH", out)
+        self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":

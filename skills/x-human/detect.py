@@ -25,6 +25,13 @@ Usage
   pbpaste | python3 detect.py -
   python3 detect.py draft.txt --json
   python3 detect.py before.txt after.txt      # compare two drafts
+  python3 detect.py draft.txt --profile p.json # use this voice profile
+  python3 detect.py draft.txt --no-profile     # five checks only
+
+VOICE MATCH, the sixth check: if a voice profile exists (built with
+voice.py, saved to ~/.claude/x/voice_profile.json), the draft is also scored
+against the user's own habits and that score joins the verdict. Without a
+profile the panel is the five generic checks.
 """
 
 import argparse
@@ -37,6 +44,10 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
+
+sys.path.insert(0, HERE)
+import voice  # noqa: E402  (voice.py, next to this file)
+sys.path.pop(0)
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z']+")
@@ -174,7 +185,18 @@ def check_voice(text, lex):
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 
-def run(text, lex):
+def check_voice_match(text, profile):
+    """How closely the draft follows the user's own habits (voice.py)."""
+    score, posts = voice.match(text, profile)
+    if score is None:
+        return None, "n/a - draft too short to compare"
+    advice = [c["advice"] for p in posts for c in p["checks"] if c["advice"]]
+    if not advice:
+        return score, f"matches your habits ({profile['posts']}-post profile)"
+    return score, advice[0] + (f" (+{len(advice) - 1} more: voice.py match)" if len(advice) > 1 else "")
+
+
+def run(text, lex, profile=None):
     body = URL_RE.sub(" ", text)          # links are not prose
     # Match on straight quotes, so "today’s" still hits the lexicon and
     # counts as a contraction. FINGERPRINT still sees the raw curly quotes.
@@ -185,7 +207,9 @@ def run(text, lex):
     results["SLOP DENSITY"] = check_slop(body, lex)
     results["FINGERPRINT"] = check_fingerprint(text)
     results["VOICE"] = check_voice(body, lex)
-    scores = [results[c][0] for c in CHECKS if results[c][0] is not None]
+    if profile:
+        results["VOICE MATCH"] = check_voice_match(text, profile)
+    scores = [v[0] for v in results.values() if v[0] is not None]
     # The weakest check drags the verdict: a detector only needs one signal.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
     verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
@@ -202,7 +226,7 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
     title = "AI DETECTION PANEL" + (f"  -  {label}" if label else "")
     print("\n" + title, file=out)
     print("=" * max(len(title), 62), file=out)
-    for name in CHECKS:
+    for name in results:
         score, detail = results[name]
         if score is None:
             print(f"  {name:<13} {'-' * 24}   n/a", file=out)
@@ -212,7 +236,7 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
     print("-" * 62, file=out)
     print(f"  {'HUMAN SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
     if verdict != "PASS":
-        judged = [c for c in CHECKS if results[c][0] is not None]
+        judged = [c for c in results if results[c][0] is not None]
         weakest = min(judged, key=lambda c: results[c][0])
         print(f"\n  Weakest signal: {weakest}. Fix that first.", file=out)
     print("", file=out)
@@ -224,10 +248,22 @@ def main():
     ap.add_argument("compare", nargs="?", help="second file, to show before/after")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--lexicon", default=LEX)
+    ap.add_argument("--profile", help="voice profile from voice.py (default: ~/.claude/x)")
+    ap.add_argument("--no-profile", action="store_true", help="skip the VOICE MATCH check")
     args = ap.parse_args()
 
-    lex = json.load(open(args.lexicon, encoding="utf-8"))
-    read = lambda p: sys.stdin.read() if p == "-" else open(p, encoding="utf-8").read()
+    with open(args.lexicon, encoding="utf-8") as fh:
+        lex = json.load(fh)
+    profile = None
+    if not args.no_profile:
+        path = args.profile or voice.default_profile_path()
+        if args.profile or os.path.exists(path):
+            profile = voice.load_profile(path)
+    def read(p):
+        if p == "-":
+            return sys.stdin.read()
+        with open(p, encoding="utf-8") as fh:
+            return fh.read()
 
     targets = [(args.input, read(args.input))]
     if args.compare:
@@ -235,7 +271,7 @@ def main():
 
     payload = []
     for name, text in targets:
-        results, overall, verdict = run(text, lex)
+        results, overall, verdict = run(text, lex, profile)
         payload.append({
             "source": name,
             "checks": {k: {"score": None if v[0] is None else round(v[0], 1), "detail": v[1]}
@@ -249,7 +285,7 @@ def main():
         return
 
     for (name, text), p in zip(targets, payload):
-        results, overall, verdict = run(text, lex)
+        results, overall, verdict = run(text, lex, profile)
         render(results, overall, verdict, label=os.path.basename(name) if args.compare else None)
     if args.compare:
         a, b = payload
