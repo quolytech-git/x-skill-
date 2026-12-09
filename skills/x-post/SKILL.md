@@ -65,11 +65,32 @@ a URL is always 23, an emoji is 2, and CJK characters are 2.
 python3 xcount.py draft.txt              # add --premium for long posts
 ```
 
-**4. Humanize it.** Run it through `/x-human` (`../x-human/humanize.py` and
-`detect.py`) before showing it. Every post from this skill ships humanized.
-On a post this short, one em dash or one "Thoughts?" is the whole tell.
+If it is over and cannot be cut without losing the point, it is a thread:
+`xcount.py draft.txt --split` cuts it at paragraph and sentence breaks, and
+`/x-thread` takes it from there.
 
-**5. Print the block.** Copy-ready, in a fenced block, exactly as it should be
+**4. Check it is not a repeat.** At one or two posts a day, accounts repeat
+themselves without noticing. Run the guard against everything already
+logged:
+
+```bash
+python3 xlog.py check draft.txt --hook 11
+```
+
+- `REPEAT` (exits 1): a near copy of an earlier post. Do not show it. Write a
+  different post, or tell the user and ask if the repeat is deliberate.
+- `SAME IDEA`: same ground, different words. Show it, but say which earlier
+  post it overlaps and suggest a new angle.
+- `SAME OPENER`: same first four words as a recent post. Change the opening.
+- `HOOK`: this formula was used twice already this week. Pick another.
+
+**5. Humanize it.** Run it through `/x-human` (`../x-human/humanize.py` and
+`detect.py`) before showing it. Every post from this skill ships humanized.
+On a post this short, one em dash or one "Thoughts?" is the whole tell. If a
+voice profile exists, `detect.py` also scores VOICE MATCH; fix every habit
+`../x-human/voice.py match draft.txt` names before showing the draft.
+
+**6. Print the block.** Copy-ready, in a fenced block, exactly as it should be
 pasted. Then, underneath:
 
 ```
@@ -77,15 +98,24 @@ POST READY
 hook:      #11 Time Anchor
 length:    96/280 (xcount)
 humanizer: 2 artefacts stripped, human score 91 PASS
+voice:     96 MATCH (profile of 40 posts)
+repeats:   clear (checked 212 logged posts)
 post at:   Tue 9:10am ET (from your plan)
 first hour: stay on for 30-60 minutes and answer every real reply
 
 Reply "yes" to log it, or tell me what to change.
 ```
 
-**6. Never publish.** This skill produces text. The user posts it. On "yes",
-append the post to `~/.claude/x/log.md` with the date, the hook number and
-the full text, so `/x-audit` has a history to work from later.
+**7. Never publish.** This skill produces text. The user posts it. On "yes",
+log it, so the repeat guard and `/x-audit` have a history to work from:
+
+```bash
+python3 xlog.py add draft.txt --type post --hook 11
+```
+
+The first time, if the user has an X analytics export, seed the log with
+their history so the guard knows what they have already said:
+`python3 xlog.py import analytics.csv`.
 
 ## Rules that make the difference
 
