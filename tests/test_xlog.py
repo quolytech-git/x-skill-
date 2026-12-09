@@ -91,6 +91,13 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("clear", out)
 
+    def test_empty_draft_is_not_logged(self):
+        for empty in ("", "   \n\n", "---\n---\n"):
+            code, _, err = self.x("add", "-", stdin=empty)
+            self.assertEqual(code, 2)
+            self.assertIn("empty", err)
+        self.assertFalse(os.path.exists(self.log))
+
     def test_thread_is_logged_as_thread(self):
         self.x("add", "-", stdin="one\n---\ntwo\n---\nthree")
         with open(self.log, encoding="utf-8") as fh:

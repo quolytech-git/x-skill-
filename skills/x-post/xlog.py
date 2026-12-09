@@ -199,6 +199,9 @@ def main():
 
     if args.cmd == "add":
         text = read(args.input).strip()
+        if not re.sub(r"(?m)^[ \t]*---[ \t]*$", "", text).strip():
+            print("error: nothing to log - the draft is empty", file=sys.stderr)
+            sys.exit(2)
         posts = len([p for p in re.split(r"(?m)^[ \t]*---[ \t]*$", text) if p.strip()])
         entry = {"date": args.date or datetime.date.today().isoformat(),
                  "type": "thread" if posts > 1 and args.type == "post" else args.type,
